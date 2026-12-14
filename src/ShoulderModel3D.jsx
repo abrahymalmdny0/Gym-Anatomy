@@ -1,248 +1,155 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-// Uses the openly licensed Z-Anatomy / BodyParts3D meshes converted for web by
-// ArianArsenal/anatomy-explorer. The source atlas does not include patient-specific anatomy.
-const MODEL_BASE = 'https://cdn.jsdelivr.net/gh/ArianArsenal/anatomy-explorer@main/public/models/';
-const LAYER_FILES = [
-  { id: 'bone', file: 'skeleton.glb', color: 0xd9d0b8, visibleKey: 'attachments',
-    match: /clavicle|scapula|humerus/i },
-  { id: 'muscle', file: 'muscles.glb', color: 0x36b36b, visibleKey: 'muscle',
-    match: /deltoid|supraspinatus|infraspinatus|teres minor|teres major|subscapularis|trapezius|pectoralis major|biceps brachii|triceps brachii/i },
-  { id: 'nerve', file: 'nerves.glb', color: 0xf0d84a, visibleKey: 'nerve',
-    match: /axillary nerve|suprascapular nerve|subscapular nerve|posterior cord|brachial plexus/i },
-  { id: 'artery', file: 'arteries.glb', color: 0xe84b45, visibleKey: 'artery',
-    match: /axillary artery|thoracoacromial|posterior circumflex humeral|subscapular artery|suprascapular artery|circumflex scapular/i },
-];
-
-function originalNodeName(gltf, node) {
-  const association = gltf.parser.associations.get(node);
-  const index = association?.nodes;
-  return index !== undefined ? (gltf.parser.json.nodes[index]?.name || node.name) : node.name;
-}
-
-function rightOrMidline(name) {
-  const side = name.match(/\.([lr])$/i);
-  return !side || side[1].toLowerCase() === 'r';
-}
-
+// Anatomical teaching schematic. Landmarks and pathways are spatially organized
+// to explain relationships, but are not a patient-specific or clinically calibrated model.
 export default function ShoulderModel3D({ visible }) {
   const host = useRef(null);
-  const layersRef = useRef(null);
-  const [status, setStatus] = useState('جاري تحميل النماذج التشريحية الموثّقة…');
-  const [loading, setLoading] = useState(true);
-  const [progress, setProgress] = useState(0);
   const visibleRef = useRef(visible);
+  const layersRef = useRef(null);
   useEffect(() => { visibleRef.current = visible; }, [visible]);
 
   useEffect(() => {
     const el = host.current;
     if (!el) return;
-    let disposed = false;
-    let frame = 0;
-    let observer;
-    let renderer;
-    let controls;
-    let scene;
-    let root;
-    let loadedScenes = [];
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#18271f');
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+    camera.position.set(4.8, 3.0, 7.8);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setSize(el.clientWidth, el.clientHeight);
+    el.appendChild(renderer.domElement);
 
-    const start = async () => {
-      scene = new THREE.Scene();
-      scene.background = new THREE.Color('#18271f');
-      const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 100);
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.setSize(el.clientWidth || 600, el.clientHeight || 390);
-      el.appendChild(renderer.domElement);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 3.8;
+    controls.maxDistance = 13;
+    controls.target.set(0.1, 0.25, 0);
 
-      controls = new OrbitControls(camera, renderer.domElement);
-      controls.enableDamping = true;
-      controls.dampingFactor = 0.065;
-      controls.minDistance = 0.35;
-      controls.maxDistance = 6;
+    scene.add(new THREE.HemisphereLight(0xe4f2e6, 0x263329, 2.0));
+    const key = new THREE.DirectionalLight(0xffffff, 2.1);
+    key.position.set(5, 7, 7); scene.add(key);
+    const fill = new THREE.DirectionalLight(0x91b6a1, 1.0);
+    fill.position.set(-5, 2, -5); scene.add(fill);
 
-      scene.add(new THREE.HemisphereLight(0xe4f2e6, 0x263329, 1.8));
-      const key = new THREE.DirectionalLight(0xffffff, 2.0);
-      key.position.set(3, 5, 5); scene.add(key);
-      const fill = new THREE.DirectionalLight(0x91b6a1, 0.9);
-      fill.position.set(-4, 2, -4); scene.add(fill);
+    const boneMat = new THREE.MeshStandardMaterial({ color: 0xd9d0b8, roughness: 0.78 });
+    const muscleMat = new THREE.MeshStandardMaterial({ color: 0x36b36b, roughness: 0.62, side: THREE.DoubleSide });
+    const nerveMat = new THREE.MeshStandardMaterial({ color: 0xf0d84a, roughness: 0.4 });
+    const arteryMat = new THREE.MeshStandardMaterial({ color: 0xe84b45, roughness: 0.38 });
+    const tendonMat = new THREE.MeshStandardMaterial({ color: 0xe8dfca, roughness: 0.72 });
+    const bone = new THREE.Group(), muscle = new THREE.Group(), nerve = new THREE.Group(), artery = new THREE.Group();
+    scene.add(bone, muscle, nerve, artery);
+    layersRef.current = { bone, muscle, nerve, artery };
 
-      const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-      const fileProgress = [0, 0, 0, 0];
-      const updateProgress = (index, value) => {
-        // Browser progress events can occasionally report loaded bytes beyond
-        // the current total; clamp each file before averaging the four layers.
-        const boundedValue = Math.min(1, Math.max(0, value));
-        fileProgress[index] = Math.max(fileProgress[index], boundedValue);
-        const percentage = Math.round(
-          fileProgress.reduce((sum, item) => sum + item, 0) / fileProgress.length * 100
-        );
-        setProgress(Math.min(100, Math.max(0, percentage)));
-      };
-      const loadTracked = (index, url) => new Promise((resolve, reject) => {
-        loader.load(url, gltf => { updateProgress(index, 1); resolve(gltf); }, event => {
-          if (event.lengthComputable && event.total > 0) updateProgress(index, event.loaded / event.total);
-        }, reject);
-      });
-      const skeletonGltf = await loadTracked(0, MODEL_BASE + 'skeleton.glb');
-      if (disposed) return;
-      skeletonGltf.scene.updateMatrixWorld(true);
-      const bodyBox = new THREE.Box3().setFromObject(skeletonGltf.scene);
-      const bodySize = bodyBox.getSize(new THREE.Vector3());
-      const bodyCenter = bodyBox.getCenter(new THREE.Vector3());
-      const scale = bodySize.y > 0 ? 1.75 / bodySize.y : 1;
-
-      root = new THREE.Group();
-      root.scale.setScalar(scale);
-      root.position.set(-bodyCenter.x * scale, -bodyBox.min.y * scale, -bodyCenter.z * scale);
-      scene.add(root);
-      root.updateMatrixWorld(true);
-
-      const selectedBounds = new THREE.Box3();
-      let selectedCount = 0;
-      const shoulderRegion = new THREE.Box3(
-        new THREE.Vector3(-0.62, 1.12, -0.48),
-        new THREE.Vector3(0.62, 1.76, 0.48)
-      );
-
-      // Load optional anatomy layers independently: one failed CDN request must
-      // never prevent the already-loaded skeleton or other layers from rendering.
-      const layerResults = await Promise.all(LAYER_FILES.map(async (layer, index) => {
-        if (layer.file === 'skeleton.glb') return { layer, gltf: skeletonGltf };
-        try {
-          const gltf = await loadTracked(index, MODEL_BASE + layer.file);
-          return { layer, gltf };
-        } catch (error) {
-          updateProgress(index, 1);
-          console.error(`Failed to load anatomy layer ${layer.file}:`, error);
-          return { layer, error };
+    const ellipsoid = (parent, mat, pos, scale, rot=[0,0,0]) => {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), mat);
+      mesh.position.set(...pos); mesh.scale.set(...scale); mesh.rotation.set(...rot);
+      parent.add(mesh); return mesh;
+    };
+    const tube = (parent, mat, pts, radius, tubularSegments=64) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+      const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, tubularSegments, radius, 10, false), mat);
+      parent.add(mesh); return mesh;
+    };
+    const taperedBundle = (parent, mat, pts, maxRadius) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+      const segments = 36, radial = 12, frames = curve.computeFrenetFrames(segments, false);
+      const positions = [], indices = [];
+      for (let i=0; i<=segments; i++) {
+        const t=i/segments, center=curve.getPointAt(t);
+        const profile=Math.pow(Math.max(0, Math.sin(Math.PI*t)), 0.62);
+        const r=maxRadius*(0.16+0.84*profile);
+        for (let j=0; j<radial; j++) {
+          const a=2*Math.PI*j/radial;
+          const normal=frames.normals[i].clone().multiplyScalar(Math.cos(a));
+          const binormal=frames.binormals[i].clone().multiplyScalar(Math.sin(a));
+          const p=center.add(normal.add(binormal).multiplyScalar(r));
+          positions.push(p.x,p.y,p.z);
         }
-      }));
-      if (disposed) return;
-      const allLayers = layerResults.filter(result => result.gltf);
-
-      for (const { layer, gltf } of allLayers) {
-        gltf.scene.updateMatrixWorld(true);
-        const layerRoot = new THREE.Group();
-        layerRoot.name = layer.id;
-        layerRoot.add(gltf.scene);
-        root.add(layerRoot);
-        loadedScenes.push(gltf.scene);
-
-        const candidates = gltf.scene.children.map(node => ({
-          node,
-          name: originalNodeName(gltf, node),
-        }));
-        let chosen = candidates.filter(item => layer.match.test(item.name) && rightOrMidline(item.name));
-
-        // If a source release uses an alternate translated label, use the calibrated
-        // shoulder-volume crop rather than inventing a hand-drawn pathway.
-        if (!chosen.length) {
-          chosen = candidates.filter(({ node }) => {
-            const bounds = new THREE.Box3().setFromObject(node);
-            bounds.applyMatrix4(root.matrixWorld);
-            return bounds.intersectsBox(shoulderRegion);
-          });
-        }
-
-        for (const { node } of candidates) node.visible = false;
-        for (const { node } of chosen) {
-          node.visible = true;
-          node.traverse(object => {
-            if (!object.isMesh) return;
-            object.material = new THREE.MeshStandardMaterial({
-              color: layer.color,
-              roughness: layer.id === 'nerve' || layer.id === 'artery' ? 0.42 : 0.68,
-              metalness: 0.0,
-              side: THREE.DoubleSide,
-              vertexColors: false,
-            });
-          });
-          const bounds = new THREE.Box3().setFromObject(node);
-          selectedBounds.union(bounds);
-          selectedCount++;
-        }
-        layerRoot.visible = !!visibleRef.current[layer.visibleKey];
       }
-
-      root.updateMatrixWorld(true);
-      // Frame the actual matched shoulder meshes, not the entire hidden body atlas.
-      selectedBounds.applyMatrix4(root.matrixWorld);
-      const target = selectedBounds.isEmpty()
-        ? new THREE.Vector3(0, 1.42, 0)
-        : selectedBounds.getCenter(new THREE.Vector3());
-      const radius = selectedBounds.isEmpty() ? 0.55 : selectedBounds.getBoundingSphere(new THREE.Sphere()).radius;
-      controls.target.copy(target);
-      camera.position.copy(target).add(new THREE.Vector3(0.55, 0.18, Math.max(0.85, radius * 3.2)));
-      controls.update();
-
-      layersRef.current = Object.fromEntries(root.children.map(group => [group.name, group]));
-      setStatus(selectedCount ? '' : 'تم تحميل الملفات، لكن تعذر تحديد أجزاء الكتف في النموذج.');
-      setLoading(false);
-      const resize = () => {
-        const w = el.clientWidth, h = el.clientHeight;
-        if (!w || !h) return;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      };
-      observer = new ResizeObserver(resize);
-      observer.observe(el);
-      const render = () => {
-        controls.update();
-        renderer.render(scene, camera);
-        frame = requestAnimationFrame(render);
-      };
-      render();
+      for (let i=0; i<segments; i++) for(let j=0;j<radial;j++) {
+        const a=i*radial+j, b=i*radial+(j+1)%radial, c=(i+1)*radial+j, d=(i+1)*radial+(j+1)%radial;
+        indices.push(a,c,b,b,c,d);
+      }
+      const geometry=new THREE.BufferGeometry();
+      geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+      geometry.setIndex(indices); geometry.computeVertexNormals();
+      const mesh=new THREE.Mesh(geometry,mat); parent.add(mesh); return mesh;
     };
 
-    start().catch(error => {
-      console.error('Shoulder anatomy model failed to load:', error);
-      if (!disposed) {
-        setLoading(false);
-        setStatus('تعذر تحميل المجسم حالياً. تحقق من الاتصال بالإنترنت وحاول تحديث الصفحة.');
-      }
-    });
+    // Bony landmarks: curved clavicle, scapular blade, spine/acromion/coracoid,
+    // glenoid region, humeral head and proximal shaft.
+    tube(bone,boneMat,[[-1.62,1.58,0.02],[-1.08,1.72,0.05],[-0.45,1.66,0.08],[0.12,1.48,0.1],[0.48,1.34,0.08]],0.075,48);
+    const scapShape = new THREE.Shape();
+    scapShape.moveTo(-1.42,1.05);
+    scapShape.quadraticCurveTo(-1.15,0.75,-1.2,0.18);
+    scapShape.quadraticCurveTo(-1.16,-0.25,-0.84,-0.55);
+    scapShape.quadraticCurveTo(-0.62,-0.72,-0.42,-0.43);
+    scapShape.quadraticCurveTo(-0.1,0.05,0.2,0.55);
+    scapShape.lineTo(0.36,0.88);
+    scapShape.quadraticCurveTo(-0.42,1.0,-1.42,1.05);
+    const scapGeo = new THREE.ExtrudeGeometry(scapShape,{depth:0.14,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:0.035,bevelThickness:0.035});
+    const scap = new THREE.Mesh(scapGeo,boneMat); scap.position.z=-0.19; bone.add(scap);
+    tube(bone,boneMat,[[-1.28,0.72,-0.03],[-0.82,0.88,-0.02],[-0.28,1.02,-0.02],[0.28,1.28,0.0],[0.55,1.31,0.02]],0.095,48);
+    tube(bone,boneMat,[[0.2,1.27,0.0],[0.45,1.45,0.02],[0.65,1.42,0.02]],0.12,24);
+    tube(bone,boneMat,[[-0.15,0.9,0.04],[0.12,1.05,0.16],[0.32,1.12,0.28]],0.085,24);
+    ellipsoid(bone,boneMat,[0.43,0.79,0.02],[0.18,0.3,0.22],[0,0,-0.28]);
+    ellipsoid(bone,boneMat,[0.86,0.82,0.02],[0.43,0.43,0.42]);
+    tube(bone,boneMat,[[0.94,0.55,0.02],[1.02,0.22,0.02],[1.13,-0.45,0.02],[1.27,-1.3,0.02],[1.34,-1.95,0.02]],0.19,56);
+    ellipsoid(bone,boneMat,[1.34,-1.94,0.02],[0.24,0.29,0.23]);
 
-    return () => {
-      disposed = true;
-      cancelAnimationFrame(frame);
-      observer?.disconnect();
-      controls?.dispose();
-      if (scene) scene.traverse(object => {
-        if (object.geometry) object.geometry.dispose();
-        if (object.material) (Array.isArray(object.material) ? object.material : [object.material]).forEach(material => material.dispose());
-      });
-      renderer?.dispose();
-      if (renderer?.domElement?.parentNode === el) el.removeChild(renderer.domElement);
-      layersRef.current = null;
+    // Deltoid is shown as three converging fiber regions:
+    // anterior (clavicle), middle (acromion), posterior (scapular spine)
+    // converging on the deltoid tuberosity of the lateral humeral shaft.
+    taperedBundle(muscle,muscleMat,[[0.12,1.53,0.22],[0.38,1.2,0.46],[0.68,0.76,0.58],[0.91,0.27,0.62],[1.18,-0.18,0.54]],0.19);
+    taperedBundle(muscle,muscleMat,[[0.5,1.34,0.1],[0.74,1.02,0.48],[0.91,0.58,0.66],[1.04,0.18,0.68],[1.18,-0.18,0.54]],0.22);
+    taperedBundle(muscle,muscleMat,[[-0.26,1.05,-0.12],[0.12,0.96,-0.36],[0.55,0.62,-0.55],[0.9,0.2,-0.6],[1.18,-0.18,-0.54]],0.19);
+    // Short common insertional tendon at the deltoid tuberosity.
+    tube(muscle,tendonMat,[[1.08,-0.05,0.48],[1.18,-0.18,0.54],[1.27,-0.31,0.48]],0.055,20);
+
+    // Axillary nerve: posterior cord region -> quadrangular space posterior to
+    // the surgical neck -> wraps around the neck -> anterior/posterior deltoid branches.
+    tube(nerve,nerveMat,[[-0.48,0.78,-0.48],[-0.12,0.65,-0.52],[0.22,0.48,-0.53],[0.55,0.48,-0.5],[0.78,0.62,-0.48],[0.96,0.86,-0.4],[1.02,1.02,-0.22]],0.031,56);
+    tube(nerve,nerveMat,[[1.02,1.02,-0.22],[0.94,0.92,0.18],[0.98,0.62,0.48],[1.12,0.28,0.62],[1.2,-0.08,0.58]],0.025,48);
+    tube(nerve,nerveMat,[[0.98,0.62,0.48],[0.72,0.94,0.58],[0.54,1.18,0.48],[0.42,1.34,0.32]],0.023,40);
+
+    // Posterior circumflex humeral artery accompanies the axillary nerve through
+    // the quadrangular space and winds around the surgical neck. The deltoid
+    // branch of the thoracoacromial trunk is shown separately anteriorly.
+    tube(artery,arteryMat,[[-0.56,0.66,-0.62],[-0.12,0.52,-0.64],[0.28,0.42,-0.62],[0.58,0.47,-0.59],[0.82,0.65,-0.54],[1.0,0.9,-0.42],[1.06,1.05,-0.18]],0.034,56);
+    tube(artery,arteryMat,[[1.06,1.05,-0.18],[1.02,0.91,0.18],[1.08,0.58,0.48],[1.2,0.22,0.57],[1.27,-0.12,0.52]],0.028,48);
+    tube(artery,arteryMat,[[-1.38,1.58,0.42],[-0.92,1.48,0.48],[-0.45,1.32,0.52],[-0.02,1.15,0.55],[0.36,0.98,0.56],[0.68,0.76,0.58]],0.026,48);
+
+    const grid = new THREE.GridHelper(7,14,0x3b5946,0x2b4033);
+    grid.position.y=-2.22; scene.add(grid);
+    bone.visible=!!visibleRef.current.attachments;
+    muscle.visible=!!visibleRef.current.muscle;
+    nerve.visible=!!visibleRef.current.nerve;
+    artery.visible=!!visibleRef.current.artery;
+
+    let frame;
+    const render=()=>{controls.update();renderer.render(scene,camera);frame=requestAnimationFrame(render);};
+    render();
+    const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);};
+    const observer=new ResizeObserver(resize);observer.observe(el);
+    return ()=>{
+      cancelAnimationFrame(frame);observer.disconnect();controls.dispose();renderer.dispose();
+      if(renderer.domElement.parentNode===el)el.removeChild(renderer.domElement);
+      scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());});
     };
   }, []);
 
-  useEffect(() => {
-    if (!layersRef.current) return;
-    for (const layer of LAYER_FILES) {
-      const group = layersRef.current[layer.id];
-      if (group) group.visible = !!visible[layer.visibleKey];
-    }
-  }, [visible.attachments, visible.muscle, visible.nerve, visible.artery]);
+  useEffect(()=>{
+    if(!layersRef.current)return;
+    layersRef.current.bone.visible=!!visible.attachments;
+    layersRef.current.muscle.visible=!!visible.muscle;
+    layersRef.current.nerve.visible=!!visible.nerve;
+    layersRef.current.artery.visible=!!visible.artery;
+  },[visible.attachments,visible.muscle,visible.nerve,visible.artery]);
 
-  return <div className="shoulder-3d" ref={host} role="img" aria-label="مجسم تشريحي ثلاثي الأبعاد من بيانات Z-Anatomy يوضح عظام الكتف وعضلاته وأعصابه وشرايينه، قابل للتدوير والتكبير">
-    {(loading || status) && <div className={`model-loading${loading ? ' is-loading' : ''}`}>
-      <div className="model-loading-content">
-        <span>{status}</span>
-        {loading && <>
-          <div className="model-progress-track" role="progressbar" aria-label="تقدم تحميل المجسم التشريحي" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}>
-            <div className="model-progress-fill" style={{ width: `${progress}%` }} />
-          </div>
-          <strong className="model-progress-value">{progress}%</strong>
-        </>}
-      </div>
-    </div>}
-  </div>;
+  return <div className="shoulder-3d" ref={host} role="img" aria-label="مجسم تعليمي ثلاثي الأبعاد للكتف يوضح العظام وأجزاء الدالية والعصب الإبطي والشرايين، قابل للتدوير والتكبير"/>;
 }
