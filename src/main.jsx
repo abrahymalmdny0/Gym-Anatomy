@@ -61,7 +61,7 @@ function ShoulderDiagram({muscle,visible}){
  const isSupraspinatus=muscle.id==='supraspinatus';
  return <div className="diagram-wrap">
   <div className="diagram-caption"><span>مجسم تشريحي ثلاثي الأبعاد تفاعلي</span><small>اسحب للتدوير 360° · عجلة الفأرة للتكبير · يمكن إخفاء الطبقات</small></div>
-  <ShoulderModel3D visible={visible}/><div className="model-source-note">مجسم هندسي تعليمي مخصص للكتف، مع فصل الألياف الدالية ومسارات العصب الإبطي والشرايين. الأبعاد والمسارات تقريبية وليست نموذجاً سريرياً معايراً.</div>
+  {isDeltoid?<ShoulderModel3D visible={visible}/>:<div className="diagram-placeholder">المجسم الدقيق المتاح حالياً هو للدالية فقط. لن نعرض مجسماً بديلاً على أنه يمثل هذه العضلة؛ ستضاف طبقة مستقلة بعد توثيق منشئها ومرتكزها ومسارها.</div>}<div className="model-source-note">مجسم هندسي تعليمي للدالية والكتف، مع تمييز منشأ الألياف الأمامية والوسطى والخلفية وارتكازها، ومسار العصب الإبطي والشريان العضدي المحيط الخلفي. الأبعاد والمسارات تقريبية وليست نموذجاً سريرياً معايراً.</div>
   <figure className="muscle-reference-image"><figcaption>الصورة المرجعية للعضلة المحددة</figcaption><img src={muscle.image} alt={`صورة تشريحية مرجعية لـ ${muscle.name} (${muscle.latin})`} loading="eager" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.nextElementSibling.style.display="block";}}/><p className="reference-image-error">تعذر تحميل الصورة المرجعية من مصدرها الخارجي.</p></figure>
   <div className="pathway-details">
    {visible.attachments&&isDeltoid&&<div className="pathway-row attachment"><b>الارتكازات العظمية</b><span>من الثلث الوحشي للترقوة، والأخرم، وشوكة لوح الكتف إلى الحدبة الدالية على العضد. الشكل العظمي هنا تخطيطي وليس نموذجاً عظمياً سريرياً معايراً.</span></div>}
