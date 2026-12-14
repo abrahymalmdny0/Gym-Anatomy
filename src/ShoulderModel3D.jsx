@@ -107,33 +107,44 @@ export default function ShoulderModel3D({ visible }) {
     tube(bone,boneMat,[[0.94,0.55,0.02],[1.02,0.22,0.02],[1.13,-0.45,0.02],[1.27,-1.3,0.02],[1.34,-1.95,0.02]],0.19,56);
     ellipsoid(bone,boneMat,[1.34,-1.94,0.02],[0.24,0.29,0.23]);
 
-    // Deltoid is shown as three converging fiber regions:
-    // anterior (clavicle), middle (acromion), posterior (scapular spine)
-    // converging on the deltoid tuberosity of the lateral humeral shaft.
-    taperedBundle(muscle,muscleMat,[[0.34,1.49,0.22],[0.48,1.24,0.42],[0.72,0.84,0.58],[0.96,0.38,0.62],[1.19,-0.08,0.55]],0.16);
-    taperedBundle(muscle,muscleMat,[[0.48,1.42,0.16],[0.62,1.16,0.43],[0.82,0.78,0.62],[1.02,0.34,0.67],[1.19,-0.08,0.55]],0.17);
-    taperedBundle(muscle,muscleMat,[[0.62,1.38,0.08],[0.78,1.12,0.43],[0.94,0.76,0.62],[1.08,0.31,0.66],[1.19,-0.08,0.55]],0.15);
-    taperedBundle(muscle,muscleMat,[[0.26,1.18,-0.16],[0.48,1.02,-0.38],[0.75,0.70,-0.58],[0.99,0.29,-0.63],[1.19,-0.08,-0.55]],0.16);
-    taperedBundle(muscle,muscleMat,[[0.38,1.22,-0.18],[0.58,1.00,-0.40],[0.82,0.68,-0.59],[1.05,0.27,-0.62],[1.19,-0.08,-0.55]],0.14);
-    // Shared distal tendon fans into the deltoid tuberosity on the lateral humeral shaft.
-    tube(muscle,tendonMat,[[1.08,0.10,0.48],[1.15,0.00,0.53],[1.22,-0.12,0.49]],0.045,24);
+    // Deltoid: three anatomical portions with a broad U-shaped proximal origin.
+    // All portions converge distally on the deltoid tuberosity at the mid-shaft,
+    // not on the surgical neck. Bundles are schematic representations of fiber direction.
+    const deltoidInsertion = [1.34, -0.62, 0.20];
+    // Clavicular (anterior) portion: inferolateral fibers from the lateral clavicle.
+    taperedBundle(muscle,muscleMat,[[0.20,1.55,0.16],[0.42,1.25,0.30],[0.70,0.78,0.38],[1.02,0.12,0.34],deltoidInsertion],0.17);
+    taperedBundle(muscle,muscleMat,[[0.34,1.51,0.12],[0.55,1.22,0.31],[0.80,0.76,0.40],[1.10,0.08,0.31],deltoidInsertion],0.17);
+    taperedBundle(muscle,muscleMat,[[0.46,1.47,0.08],[0.65,1.18,0.29],[0.90,0.72,0.39],[1.16,0.04,0.27],deltoidInsertion],0.15);
+    // Acromial (middle) portion: multipennate fan from the lateral acromion.
+    taperedBundle(muscle,muscleMat,[[0.47,1.43,0.18],[0.62,1.16,0.43],[0.82,0.70,0.54],[1.12,0.02,0.39],deltoidInsertion],0.19);
+    taperedBundle(muscle,muscleMat,[[0.58,1.43,0.10],[0.73,1.14,0.39],[0.94,0.68,0.52],[1.20,0.00,0.34],deltoidInsertion],0.19);
+    taperedBundle(muscle,muscleMat,[[0.68,1.39,0.02],[0.82,1.10,0.34],[1.02,0.64,0.46],[1.25,-0.04,0.26],deltoidInsertion],0.17);
+    // Spinal (posterior) portion: inferolateral fibers from the inferior lip of the scapular spine.
+    taperedBundle(muscle,muscleMat,[[0.12,1.20,-0.14],[0.38,1.00,-0.34],[0.70,0.62,-0.47],[1.04,0.02,-0.35],deltoidInsertion],0.17);
+    taperedBundle(muscle,muscleMat,[[0.30,1.25,-0.16],[0.52,1.02,-0.37],[0.82,0.62,-0.49],[1.14,-0.02,-0.30],deltoidInsertion],0.17);
+    taperedBundle(muscle,muscleMat,[[0.46,1.28,-0.12],[0.66,1.02,-0.34],[0.94,0.58,-0.43],[1.23,-0.08,-0.22],deltoidInsertion],0.15);
+    // Short common distal tendon ending on the lateral mid-shaft deltoid tuberosity.
+    tube(muscle,tendonMat,[[1.15,-0.34,0.28],[1.25,-0.49,0.25],[1.34,-0.62,0.20]],0.052,28);
 
-    // Axillary nerve: posterior cord region -> quadrangular space posterior to
-    // the surgical neck -> wraps around the neck -> anterior/posterior deltoid branches.
-    tube(nerve,nerveMat,[[-0.48,0.78,-0.48],[-0.12,0.65,-0.52],[0.22,0.48,-0.53],[0.55,0.48,-0.5],[0.78,0.62,-0.48],[0.96,0.86,-0.4],[1.02,1.02,-0.22]],0.031,56);
-    tube(nerve,nerveMat,[[1.02,1.02,-0.22],[0.94,0.92,0.18],[0.98,0.62,0.48],[1.12,0.28,0.62],[1.2,-0.08,0.58]],0.025,48);
-    tube(nerve,nerveMat,[[0.98,0.62,0.48],[0.72,0.94,0.58],[0.54,1.18,0.48],[0.42,1.34,0.32]],0.023,40);
-    // Posterior branch supplies the posterior deltoid; the anterior division continues around the neck.
-    tube(nerve,nerveMat,[[0.98,0.62,-0.48],[1.08,0.40,-0.57],[1.18,0.12,-0.58],[1.22,-0.12,-0.54]],0.018,36);
+    // Axillary nerve: travels posteriorly through the quadrangular space with
+    // the posterior circumflex humeral artery, then winds around the surgical neck.
+    // The anterior and posterior divisions are shown separately after the space.
+    tube(nerve,nerveMat,[[-0.48,0.48,-0.58],[-0.12,0.42,-0.62],[0.22,0.40,-0.63],[0.52,0.48,-0.60],[0.76,0.66,-0.53],[0.88,0.84,-0.40]],0.031,56);
+    // Anterior division: curves around the deep aspect of the surgical neck toward the anterior deltoid.
+    tube(nerve,nerveMat,[[0.88,0.84,-0.40],[0.98,0.90,-0.18],[1.02,0.82,0.12],[1.00,0.60,0.38],[1.10,0.28,0.43],[1.22,-0.12,0.38]],0.025,52);
+    // Posterior division: supplies posterior deltoid and teres minor, with a cutaneous continuation.
+    tube(nerve,nerveMat,[[0.88,0.84,-0.40],[0.78,0.70,-0.58],[0.88,0.42,-0.63],[1.02,0.10,-0.58],[1.12,-0.22,-0.48]],0.022,44);
+    tube(nerve,nerveMat,[[0.88,0.70,-0.56],[0.60,0.92,-0.48],[0.42,1.12,-0.34]],0.018,32);
 
-    // Posterior circumflex humeral artery accompanies the axillary nerve through
-    // the quadrangular space and winds around the surgical neck. The deltoid
-    // branch of the thoracoacromial trunk is shown separately anteriorly.
-    tube(artery,arteryMat,[[-0.56,0.66,-0.62],[-0.12,0.52,-0.64],[0.28,0.42,-0.62],[0.58,0.47,-0.59],[0.82,0.65,-0.54],[1.0,0.9,-0.42],[1.06,1.05,-0.18]],0.034,56);
-    tube(artery,arteryMat,[[1.06,1.05,-0.18],[1.02,0.91,0.18],[1.08,0.58,0.48],[1.2,0.22,0.57],[1.27,-0.12,0.52]],0.028,48);
+    // Posterior circumflex humeral artery (from the third part of the axillary artery)
+    // accompanies the axillary nerve through the quadrangular space and around the neck.
+    tube(artery,arteryMat,[[-0.56,0.36,-0.70],[-0.16,0.32,-0.72],[0.22,0.34,-0.70],[0.54,0.45,-0.66],[0.78,0.66,-0.58],[0.94,0.86,-0.42]],0.034,56);
+    tube(artery,arteryMat,[[0.94,0.86,-0.42],[1.04,0.90,-0.16],[1.10,0.78,0.16],[1.12,0.48,0.46],[1.24,0.12,0.48]],0.029,52);
+    // Deltoid branch of the thoracoacromial trunk approaches from the anterior side.
     tube(artery,arteryMat,[[-1.38,1.58,0.42],[-0.92,1.48,0.48],[-0.45,1.32,0.52],[-0.02,1.15,0.55],[0.36,0.98,0.56],[0.68,0.76,0.58]],0.026,48);
-    // Small posterior deltoid branches from the posterior circumflex humeral artery.
-    tube(artery,arteryMat,[[1.10,0.52,-0.48],[1.20,0.28,-0.55],[1.25,0.02,-0.53]],0.018,32);
+    // Small muscular branches from the posterior circumflex artery fan into the posterior deltoid.
+    tube(artery,arteryMat,[[1.08,0.50,-0.48],[1.12,0.26,-0.58],[1.18,-0.02,-0.56],[1.26,-0.30,-0.40]],0.018,36);
+    tube(artery,arteryMat,[[1.02,0.42,-0.58],[0.84,0.22,-0.64],[0.72,-0.02,-0.60]],0.016,28);
 
     const grid = new THREE.GridHelper(7,14,0x3b5946,0x2b4033);
     grid.position.y=-2.22; scene.add(grid);
