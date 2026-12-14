@@ -41,7 +41,8 @@ function App(){
     <div className="info-grid">
      <Info icon={<Bone/>} title="المنشأ" english="Origin" color="gold">{selected.origin}</Info>
      <Info icon={<Bone/>} title="المرتكز" english="Insertion" color="gold">{selected.insertion}</Info>
-     
+     <Info icon={<Zap/>} title="التعصيب" english="Innervation" color="purple">{selected.nerve}</Info>
+     <Info icon={<HeartPulse/>} title="التروية الدموية" english="Blood supply" color="red">{selected.artery}</Info>
     </div>
     <section className="actions-card"><div className="section-heading"><div><span className="eyebrow">الوظيفة الحركية</span><h2>الحركات التي تؤديها العضلة</h2></div><span className="motion-icon"><Activity size={20}/></span></div><div className="action-list">{selected.actions.map((a,i)=><div className="action-row" key={i}><span className="action-num">{String(i+1).padStart(2,'0')}</span><p>{a}</p><ArrowUpRight size={16}/></div>)}</div></section>
     <div className="note"><span>ملاحظة تشريحية</span><p>{selected.note}</p></div>
