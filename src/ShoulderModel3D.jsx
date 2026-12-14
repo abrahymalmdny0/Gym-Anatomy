@@ -33,6 +33,8 @@ export default function ShoulderModel3D({ visible }) {
   const host = useRef(null);
   const layersRef = useRef(null);
   const [status, setStatus] = useState('جاري تحميل النماذج التشريحية الموثّقة…');
+  const visibleRef = useRef(visible);
+  useEffect(() => { visibleRef.current = visible; }, [visible]);
 
   useEffect(() => {
     const el = host.current;
@@ -81,6 +83,7 @@ export default function ShoulderModel3D({ visible }) {
       root.scale.setScalar(scale);
       root.position.set(-bodyCenter.x * scale, -bodyBox.min.y * scale, -bodyCenter.z * scale);
       scene.add(root);
+      root.updateMatrixWorld(true);
 
       const selectedBounds = new THREE.Box3();
       let selectedCount = 0;
@@ -89,7 +92,6 @@ export default function ShoulderModel3D({ visible }) {
         new THREE.Vector3(0.62, 1.76, 0.48)
       );
 
-      const files = LAYER_FILES.filter(layer => layer.file !== 'skeleton.glb');
       const allLayers = await Promise.all(LAYER_FILES.map(async layer => {
         if (layer.file === 'skeleton.glb') return { layer, gltf: skeletonGltf };
         const gltf = await loader.loadAsync(MODEL_BASE + layer.file);
@@ -138,7 +140,7 @@ export default function ShoulderModel3D({ visible }) {
           selectedBounds.union(bounds);
           selectedCount++;
         }
-        layerRoot.visible = !!visible[layer.visibleKey];
+        layerRoot.visible = !!visibleRef.current[layer.visibleKey];
       }
 
       root.updateMatrixWorld(true);
