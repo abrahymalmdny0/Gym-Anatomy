@@ -61,14 +61,14 @@ function ShoulderDiagram({muscle,visible}){
  const isSupraspinatus=muscle.id==='supraspinatus';
  return <div className="diagram-wrap">
   <div className="diagram-caption"><span>مجسم تشريحي ثلاثي الأبعاد تفاعلي</span><small>اسحب للتدوير 360° · عجلة الفأرة للتكبير · يمكن إخفاء الطبقات</small></div>
-  {isDeltoid?<ShoulderModel3D visible={visible}/>:<div className="diagram-placeholder">المجسم الدقيق المتاح حالياً هو للدالية فقط. لن نعرض مجسماً بديلاً على أنه يمثل هذه العضلة؛ ستضاف طبقة مستقلة بعد توثيق منشئها ومرتكزها ومسارها.</div>}<div className="model-source-note">مجسم هندسي تعليمي للدالية والكتف، مع تمييز منشأ الألياف الأمامية والوسطى والخلفية وارتكازها، ومسار العصب الإبطي والشريان العضدي المحيط الخلفي. الأبعاد والمسارات تقريبية وليست نموذجاً سريرياً معايراً.</div>
+  <ShoulderModel3D visible={visible} selectedMuscle={muscle.id}/><div className="model-source-note">مجسم هندسي تعليمي لمنطقة الكتف. تُعرض العضلة المختارة كطبقة مستقلة: الدالية، فوق الشوكة، تحت الشوكة، المدورة الصغيرة، تحت الكتف، أو المدورة الكبيرة. العظام والمسارات والأبعاد تقريبية وليست نموذجاً سريرياً معايراً.</div>
   <figure className="muscle-reference-image"><figcaption>الصورة المرجعية للعضلة المحددة</figcaption><img src={muscle.image} alt={`صورة تشريحية مرجعية لـ ${muscle.name} (${muscle.latin})`} loading="eager" referrerPolicy="no-referrer" onError={e=>{e.currentTarget.style.display="none";e.currentTarget.nextElementSibling.style.display="block";}}/><p className="reference-image-error">تعذر تحميل الصورة المرجعية من مصدرها الخارجي.</p></figure>
   <div className="pathway-details">
    {visible.attachments&&isDeltoid&&<div className="pathway-row attachment"><b>الارتكازات العظمية</b><span>من الثلث الوحشي للترقوة، والأخرم، وشوكة لوح الكتف إلى الحدبة الدالية على العضد. الشكل العظمي هنا تخطيطي وليس نموذجاً عظمياً سريرياً معايراً.</span></div>}
    {visible.nerve&&isDeltoid&&<div className="pathway-row nerve"><b>مسار التعصيب</b><span>الجذور C5–C6 ← الحبل الخلفي ← العصب الإبطي. يمر العصب مع الشريان العضدي المُحيط الخلفي عبر المسافة الرباعية خلف مفصل الكتف، ثم يلتف حول العنق الجراحي للعضد ويتفرع إلى الدالية. المسار المرسوم تعليمي وتقريبي، وليس تمثيلاً سريرياً معايراً.</span></div>}
    {visible.artery&&isDeltoid&&<div className="pathway-row artery"><b>مسار التروية</b><span>الفرع الدالي من الجذع الأخرمي الصدري يصل إلى الجزء الأمامي الوحشي من الدالية. ويظهر أيضاً الشريان العضدي المُحيط الخلفي، فرع الجزء الثالث من الشريان الإبطي، ماراً مع العصب الإبطي عبر المسافة الرباعية وملتَفاً حول العنق الجراحي للعضد. مرسوم كمسار تعليمي تقريبي، وليس تمثيلاً سريرياً معايراً.</span></div>}
    {visible.attachments&&isSupraspinatus&&<div className="pathway-row attachment"><b>الارتكازات العظمية</b><span>المنشأ: الحفرة فوق الشوكة على السطح الخلفي للوح الكتف. المرتكز: الوجه العلوي للحديبة الكبرى للعضد. هذا المجسم مخصص حالياً للدالية، ولا يعرض طبقات فوق الشوكة كمسارات موثقة.</span></div>}
-   {!isDeltoid&&!isSupraspinatus&&<div className="diagram-placeholder">المجسم الحالي مخصص لمنطقة الكتف والدالية؛ ستُوثّق طبقات كل عضلة قبل إضافتها.</div>}
+
   </div>
  </div>
 }
