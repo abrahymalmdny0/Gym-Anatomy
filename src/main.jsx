@@ -58,8 +58,6 @@ function ShoulderDiagram({muscle,visible}){
   <div className="diagram-caption"><span>مجسم تشريحي ثلاثي الأبعاد تفاعلي</span><small>اسحب للتدوير 360° · عجلة الفأرة للتكبير · يمكن إخفاء الطبقات</small></div>
   <ShoulderModel3D visible={visible} selectedMuscle={muscle.id}/><div className="model-source-note">مجسم هندسي تعليمي لمنطقة الكتف. تُعرض العضلة المختارة كطبقة مستقلة: الدالية، فوق الشوكة، تحت الشوكة، المدورة الصغيرة، تحت الكتف، أو المدورة الكبيرة. العظام والمسارات والأبعاد تقريبية وليست نموذجاً سريرياً معايراً.</div>
   <div className="pathway-details">
-   {visible.attachments&&isDeltoid&&<div className="pathway-row attachment"><b>الارتكازات العظمية</b><span>من الثلث الوحشي للترقوة، والأخرم، وشوكة لوح الكتف إلى الحدبة الدالية على العضد. الشكل العظمي هنا تخطيطي وليس نموذجاً عظمياً سريرياً معايراً.</span></div>}
-   {visible.attachments&&isSupraspinatus&&<div className="pathway-row attachment"><b>الارتكازات العظمية</b><span>المنشأ: الحفرة فوق الشوكة على السطح الخلفي للوح الكتف. المرتكز: الوجه العلوي للحديبة الكبرى للعضد. هذا المجسم مخصص حالياً للدالية، ولا يعرض طبقات فوق الشوكة كمسارات موثقة.</span></div>}
    {muscle.nervePath&&<div className="pathway-row"><b>المسار التشريحي للعصب</b><span>{muscle.nervePath}</span></div>}
    {muscle.arteryPath&&<div className="pathway-row"><b>مسار التروية ومصدر الشرايين</b><span>{muscle.arteryPath}</span></div>}
   </div>
