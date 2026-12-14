@@ -38,10 +38,6 @@ function App(){
      <div className="anatomy-stage"><ShoulderDiagram muscle={selected} visible={visible}/><div className="color-legend"><span><i className="muscle-green"/> العضلة</span><span><i className="nerve-yellow"/> العصب</span><span><i className="red"/> الشريان</span></div></div>
      <div className="layer-controls"><span className="control-title"><Eye size={15}/> طبقات العرض</span>{[['muscle','العضلة','muscle-green'],['nerve','العصب','nerve-yellow'],['artery','التروية','red'],['attachments','المنشأ والمرتكز','white']].map(([k,label,c])=><button key={k} onClick={()=>toggle(k)} className={visible[k]?'layer-on':'layer-off'}><i className={c}/>{label}{visible[k]?<Eye size={14}/>:<EyeOff size={14}/>}</button>)}</div>
     </div>
-    {selected.id==='deltoid'&&<div className="info-grid pathway-grid">
-     <Info icon={<Zap/>} title="المسار التشريحي للعصب" english="Axillary nerve course" color="blue">{selected.nervePath}</Info>
-     <Info icon={<HeartPulse/>} title="مسار التروية ومصدر الشرايين" english="Arterial supply pathway" color="red">{selected.arteryPath}</Info>
-    </div>}
     <div className="info-grid">
      <Info icon={<Bone/>} title="المنشأ" english="Origin" color="gold">{selected.origin}</Info>
      <Info icon={<Bone/>} title="المرتكز" english="Insertion" color="gold">{selected.insertion}</Info>
@@ -64,8 +60,6 @@ function ShoulderDiagram({muscle,visible}){
   <ShoulderModel3D visible={visible} selectedMuscle={muscle.id}/><div className="model-source-note">مجسم هندسي تعليمي لمنطقة الكتف. تُعرض العضلة المختارة كطبقة مستقلة: الدالية، فوق الشوكة، تحت الشوكة، المدورة الصغيرة، تحت الكتف، أو المدورة الكبيرة. العظام والمسارات والأبعاد تقريبية وليست نموذجاً سريرياً معايراً.</div>
   <div className="pathway-details">
    {visible.attachments&&isDeltoid&&<div className="pathway-row attachment"><b>الارتكازات العظمية</b><span>من الثلث الوحشي للترقوة، والأخرم، وشوكة لوح الكتف إلى الحدبة الدالية على العضد. الشكل العظمي هنا تخطيطي وليس نموذجاً عظمياً سريرياً معايراً.</span></div>}
-   {visible.nerve&&isDeltoid&&<div className="pathway-row nerve"><b>مسار التعصيب</b><span>الجذور C5–C6 ← الحبل الخلفي ← العصب الإبطي. يمر العصب مع الشريان العضدي المُحيط الخلفي عبر المسافة الرباعية خلف مفصل الكتف، ثم يلتف حول العنق الجراحي للعضد ويتفرع إلى الدالية. المسار المرسوم تعليمي وتقريبي، وليس تمثيلاً سريرياً معايراً.</span></div>}
-   {visible.artery&&isDeltoid&&<div className="pathway-row artery"><b>مسار التروية</b><span>الفرع الدالي من الجذع الأخرمي الصدري يصل إلى الجزء الأمامي الوحشي من الدالية. ويظهر أيضاً الشريان العضدي المُحيط الخلفي، فرع الجزء الثالث من الشريان الإبطي، ماراً مع العصب الإبطي عبر المسافة الرباعية وملتَفاً حول العنق الجراحي للعضد. مرسوم كمسار تعليمي تقريبي، وليس تمثيلاً سريرياً معايراً.</span></div>}
    {visible.attachments&&isSupraspinatus&&<div className="pathway-row attachment"><b>الارتكازات العظمية</b><span>المنشأ: الحفرة فوق الشوكة على السطح الخلفي للوح الكتف. المرتكز: الوجه العلوي للحديبة الكبرى للعضد. هذا المجسم مخصص حالياً للدالية، ولا يعرض طبقات فوق الشوكة كمسارات موثقة.</span></div>}
 
   </div>
