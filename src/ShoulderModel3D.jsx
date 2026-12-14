@@ -4,11 +4,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // Anatomical teaching schematic. Landmarks and pathways are spatially organized
 // to explain relationships, but are not a patient-specific or clinically calibrated model.
-export default function ShoulderModel3D({ visible }) {
+export default function ShoulderModel3D({ visible, selectedMuscle = 'deltoid' }) {
   const host = useRef(null);
   const visibleRef = useRef(visible);
+  const selectedRef = useRef(selectedMuscle);
   const layersRef = useRef(null);
   useEffect(() => { visibleRef.current = visible; }, [visible]);
+  useEffect(() => { selectedRef.current = selectedMuscle; if (layersRef.current) Object.entries(layersRef.current.muscles).forEach(([id, group]) => { group.visible = !!visibleRef.current.muscle && id === selectedMuscle; }); }, [selectedMuscle]);
 
   useEffect(() => {
     const el = host.current;
@@ -42,8 +44,10 @@ export default function ShoulderModel3D({ visible }) {
     const arteryMat = new THREE.MeshStandardMaterial({ color: 0xe84b45, roughness: 0.38 });
     const tendonMat = new THREE.MeshStandardMaterial({ color: 0xe8dfca, roughness: 0.72 });
     const bone = new THREE.Group(), muscle = new THREE.Group(), nerve = new THREE.Group(), artery = new THREE.Group();
+    const muscleLayers = { deltoid: muscle };
+    ['supraspinatus','infraspinatus','teres-minor','subscapularis','teres-major'].forEach(id => { muscleLayers[id] = new THREE.Group(); scene.add(muscleLayers[id]); });
     scene.add(bone, muscle, nerve, artery);
-    layersRef.current = { bone, muscle, nerve, artery };
+    layersRef.current = { bone, muscle, muscles: muscleLayers, nerve, artery };
 
     const ellipsoid = (parent, mat, pos, scale, rot=[0,0,0]) => {
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), mat);
@@ -126,6 +130,32 @@ export default function ShoulderModel3D({ visible }) {
     // Short common distal tendon ending on the lateral mid-shaft deltoid tuberosity.
     tube(muscle,tendonMat,[[1.15,-0.34,0.28],[1.25,-0.49,0.25],[1.34,-0.62,0.20]],0.052,28);
 
+    // Rotator cuff and adjacent posterior shoulder muscles. Each muscle has its own
+    // visibility group so the selected structure is shown without falsely merging layers.
+    const cuff = muscleLayers;
+    // Supraspinatus: supraspinous fossa to superior facet of greater tubercle.
+    taperedBundle(cuff.supraspinatus,muscleMat,[[-1.12,0.88,-0.02],[-0.72,1.02,-0.02],[-0.18,1.04,0.02],[0.34,0.98,0.10],[0.78,0.96,0.16]],0.105);
+    taperedBundle(cuff.supraspinatus,muscleMat,[[-0.98,0.72,-0.02],[-0.55,0.91,0.00],[-0.08,0.98,0.04],[0.40,0.95,0.12],[0.80,0.91,0.16]],0.095);
+    tube(cuff.supraspinatus,tendonMat,[[0.42,0.97,0.12],[0.62,1.00,0.16],[0.80,0.96,0.16]],0.035,24);
+    // Infraspinatus: broad fan from the infraspinous fossa to the middle facet.
+    taperedBundle(cuff.infraspinatus,muscleMat,[[-1.15,0.50,-0.12],[-0.70,0.56,-0.16],[-0.20,0.70,-0.20],[0.30,0.79,-0.20],[0.82,0.77,-0.20]],0.14);
+    taperedBundle(cuff.infraspinatus,muscleMat,[[-1.05,0.22,-0.12],[-0.62,0.38,-0.18],[-0.15,0.58,-0.22],[0.34,0.72,-0.22],[0.82,0.74,-0.20]],0.14);
+    taperedBundle(cuff.infraspinatus,muscleMat,[[-0.92,-0.05,-0.10],[-0.48,0.20,-0.16],[-0.04,0.46,-0.20],[0.40,0.66,-0.22],[0.82,0.70,-0.20]],0.12);
+    tube(cuff.infraspinatus,tendonMat,[[0.42,0.78,-0.20],[0.64,0.80,-0.20],[0.82,0.77,-0.20]],0.04,24);
+    // Teres minor: narrow band from lateral scapular border to inferior facet.
+    taperedBundle(cuff['teres-minor'],muscleMat,[[-0.62,-0.18,-0.12],[-0.22,-0.02,-0.18],[0.20,0.28,-0.22],[0.58,0.57,-0.22],[0.88,0.62,-0.18]],0.075);
+    taperedBundle(cuff['teres-minor'],muscleMat,[[-0.56,-0.36,-0.10],[-0.18,-0.16,-0.16],[0.24,0.16,-0.20],[0.62,0.48,-0.20],[0.90,0.58,-0.18]],0.07);
+    tube(cuff['teres-minor'],tendonMat,[[0.62,0.58,-0.20],[0.78,0.61,-0.18],[0.90,0.60,-0.18]],0.03,20);
+    // Subscapularis: anterior surface of scapula to lesser tubercle.
+    taperedBundle(cuff.subscapularis,muscleMat,[[-1.10,0.75,0.00],[-0.70,0.56,0.12],[-0.20,0.40,0.22],[0.28,0.55,0.28],[0.66,0.78,0.30]],0.14);
+    taperedBundle(cuff.subscapularis,muscleMat,[[-1.05,0.30,0.00],[-0.62,0.22,0.12],[-0.16,0.24,0.22],[0.28,0.48,0.28],[0.66,0.78,0.30]],0.14);
+    taperedBundle(cuff.subscapularis,muscleMat,[[-0.90,-0.18,-0.02],[-0.52,-0.02,0.10],[-0.10,0.16,0.20],[0.30,0.46,0.28],[0.66,0.78,0.30]],0.12);
+    tube(cuff.subscapularis,tendonMat,[[0.28,0.53,0.28],[0.48,0.68,0.30],[0.66,0.78,0.30]],0.04,24);
+    // Teres major: inferior angle/lateral border to medial lip of intertubercular sulcus.
+    taperedBundle(cuff['teres-major'],muscleMat,[[-0.82,-0.48,-0.12],[-0.40,-0.56,-0.02],[0.02,-0.48,0.08],[0.44,-0.28,0.18],[0.92,-0.12,0.20]],0.13);
+    taperedBundle(cuff['teres-major'],muscleMat,[[-0.68,-0.62,-0.12],[-0.30,-0.66,-0.02],[0.12,-0.54,0.08],[0.54,-0.30,0.18],[0.94,-0.12,0.20]],0.12);
+    tube(cuff['teres-major'],tendonMat,[[0.52,-0.30,0.18],[0.72,-0.20,0.20],[0.94,-0.12,0.20]],0.045,24);
+
     // Axillary nerve: travels posteriorly through the quadrangular space with
     // the posterior circumflex humeral artery, then winds around the surgical neck.
     // The anterior and posterior divisions are shown separately after the space.
@@ -149,7 +179,7 @@ export default function ShoulderModel3D({ visible }) {
     const grid = new THREE.GridHelper(7,14,0x3b5946,0x2b4033);
     grid.position.y=-2.22; scene.add(grid);
     bone.visible=!!visibleRef.current.attachments;
-    muscle.visible=!!visibleRef.current.muscle;
+    Object.entries(muscleLayers).forEach(([id, group]) => { group.visible = !!visibleRef.current.muscle && id === selectedRef.current; });
     nerve.visible=!!visibleRef.current.nerve;
     artery.visible=!!visibleRef.current.artery;
 
@@ -168,10 +198,10 @@ export default function ShoulderModel3D({ visible }) {
   useEffect(()=>{
     if(!layersRef.current)return;
     layersRef.current.bone.visible=!!visible.attachments;
-    layersRef.current.muscle.visible=!!visible.muscle;
+    Object.entries(layersRef.current.muscles).forEach(([id, group]) => { group.visible = !!visible.muscle && id === selectedMuscle; });
     layersRef.current.nerve.visible=!!visible.nerve;
     layersRef.current.artery.visible=!!visible.artery;
-  },[visible.attachments,visible.muscle,visible.nerve,visible.artery]);
+  },[visible.attachments,visible.muscle,visible.nerve,visible.artery,selectedMuscle]);
 
   return <div className="shoulder-3d" ref={host} role="img" aria-label="مجسم تعليمي ثلاثي الأبعاد للكتف يوضح العظام وأجزاء الدالية والعصب الإبطي والشرايين، قابل للتدوير والتكبير"/>;
 }
