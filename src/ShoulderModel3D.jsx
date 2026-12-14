@@ -5,6 +5,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 // Schematic teaching model: geometry and pathways are illustrative, not patient-specific anatomy.
 export default function ShoulderModel3D({ visible }) {
   const host = useRef(null);
+  const visibleRef = useRef(visible);
+  const layersRef = useRef(null);
+  useEffect(() => { visibleRef.current = visible; }, [visible]);
   useEffect(() => {
     const el = host.current;
     if (!el) return;
@@ -31,6 +34,7 @@ export default function ShoulderModel3D({ visible }) {
     const arteryMat = new THREE.MeshStandardMaterial({ color: 0xed7068, roughness: 0.42 });
     const bone = new THREE.Group(), muscle = new THREE.Group(), nerve = new THREE.Group(), artery = new THREE.Group();
     scene.add(bone, muscle, nerve, artery);
+    layersRef.current = { bone, muscle, nerve, artery };
     const ellipsoid = (parent, mat, pos, scale, rot=[0,0,0]) => {
       const m = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 24), mat);
       m.position.set(...pos); m.scale.set(...scale); m.rotation.set(...rot); parent.add(m); return m;
@@ -66,16 +70,23 @@ export default function ShoulderModel3D({ visible }) {
     tube(artery,arteryMat,[[0.24,1.12,0.48],[0.55,1.45,0.53],[0.76,1.68,0.46]],0.022);
     const grid = new THREE.GridHelper(8, 16, 0x3b5946, 0x2b4033);
     grid.position.y=-2.28; scene.add(grid);
-    bone.visible = !!visible.attachments;
-    muscle.visible = !!visible.muscle;
-    nerve.visible = !!visible.nerve;
-    artery.visible = !!visible.artery;
+    bone.visible = !!visibleRef.current.attachments;
+    muscle.visible = !!visibleRef.current.muscle;
+    nerve.visible = !!visibleRef.current.nerve;
+    artery.visible = !!visibleRef.current.artery;
     let frame;
     const render = () => { controls.update(); renderer.render(scene,camera); frame=requestAnimationFrame(render); };
     render();
     const resize = () => { const w=el.clientWidth,h=el.clientHeight; camera.aspect=w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h); };
     const observer = new ResizeObserver(resize); observer.observe(el);
     return () => { cancelAnimationFrame(frame); observer.disconnect(); controls.dispose(); renderer.dispose(); el.removeChild(renderer.domElement); scene.traverse(o=>{if(o.geometry)o.geometry.dispose(); if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}}); };
+  }, []);
+  useEffect(() => {
+    if (!layersRef.current) return;
+    layersRef.current.bone.visible = !!visible.attachments;
+    layersRef.current.muscle.visible = !!visible.muscle;
+    layersRef.current.nerve.visible = !!visible.nerve;
+    layersRef.current.artery.visible = !!visible.artery;
   }, [visible.attachments, visible.muscle, visible.nerve, visible.artery]);
   return <div className="shoulder-3d" ref={host} role="img" aria-label="مجسم ثلاثي الأبعاد توضيحي للكتف، قابل للتدوير والتكبير"/>;
 }
