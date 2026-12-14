@@ -92,12 +92,20 @@ export default function ShoulderModel3D({ visible }) {
         new THREE.Vector3(0.62, 1.76, 0.48)
       );
 
-      const allLayers = await Promise.all(LAYER_FILES.map(async layer => {
+      // Load optional anatomy layers independently: one failed CDN request must
+      // never prevent the already-loaded skeleton or other layers from rendering.
+      const layerResults = await Promise.all(LAYER_FILES.map(async layer => {
         if (layer.file === 'skeleton.glb') return { layer, gltf: skeletonGltf };
-        const gltf = await loader.loadAsync(MODEL_BASE + layer.file);
-        return { layer, gltf };
+        try {
+          const gltf = await loader.loadAsync(MODEL_BASE + layer.file);
+          return { layer, gltf };
+        } catch (error) {
+          console.error(`Failed to load anatomy layer ${layer.file}:`, error);
+          return { layer, error };
+        }
       }));
       if (disposed) return;
+      const allLayers = layerResults.filter(result => result.gltf);
 
       for (const { layer, gltf } of allLayers) {
         gltf.scene.updateMatrixWorld(true);
@@ -144,17 +152,18 @@ export default function ShoulderModel3D({ visible }) {
       }
 
       root.updateMatrixWorld(true);
-      const worldBounds = new THREE.Box3();
-      for (const layerRoot of root.children) worldBounds.union(new THREE.Box3().setFromObject(layerRoot));
-      const target = worldBounds.isEmpty() ? new THREE.Vector3(0, 1.42, 0) : worldBounds.getCenter(new THREE.Vector3());
-      // Keep the view centred on the shoulder structures, not the full-body origin.
-      target.y = THREE.MathUtils.clamp(target.y, 1.22, 1.58);
+      // Frame the actual matched shoulder meshes, not the entire hidden body atlas.
+      selectedBounds.applyMatrix4(root.matrixWorld);
+      const target = selectedBounds.isEmpty()
+        ? new THREE.Vector3(0, 1.42, 0)
+        : selectedBounds.getCenter(new THREE.Vector3());
+      const radius = selectedBounds.isEmpty() ? 0.55 : selectedBounds.getBoundingSphere(new THREE.Sphere()).radius;
       controls.target.copy(target);
-      camera.position.copy(target).add(new THREE.Vector3(0.78, 0.22, 2.15));
+      camera.position.copy(target).add(new THREE.Vector3(0.55, 0.18, Math.max(0.85, radius * 3.2)));
       controls.update();
 
       layersRef.current = Object.fromEntries(root.children.map(group => [group.name, group]));
-      setStatus(selectedCount ? '' : 'تعذر العثور على أجزاء الكتف في بيانات النموذج.');
+      setStatus(selectedCount ? '' : 'تم تحميل الملفات، لكن تعذر تحديد أجزاء الكتف في النموذج.');
       const resize = () => {
         const w = el.clientWidth, h = el.clientHeight;
         if (!w || !h) return;
