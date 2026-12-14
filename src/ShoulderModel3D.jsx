@@ -33,6 +33,8 @@ export default function ShoulderModel3D({ visible }) {
   const host = useRef(null);
   const layersRef = useRef(null);
   const [status, setStatus] = useState('جاري تحميل النماذج التشريحية الموثّقة…');
+  const [loading, setLoading] = useState(true);
+  const [progress, setProgress] = useState(0);
   const visibleRef = useRef(visible);
   useEffect(() => { visibleRef.current = visible; }, [visible]);
 
@@ -71,7 +73,17 @@ export default function ShoulderModel3D({ visible }) {
       fill.position.set(-4, 2, -4); scene.add(fill);
 
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-      const skeletonGltf = await loader.loadAsync(MODEL_BASE + 'skeleton.glb');
+      const fileProgress = [0, 0, 0, 0];
+      const updateProgress = (index, value) => {
+        fileProgress[index] = Math.max(fileProgress[index], value);
+        setProgress(Math.round(fileProgress.reduce((sum, item) => sum + item, 0) / fileProgress.length * 100));
+      };
+      const loadTracked = (index, url) => new Promise((resolve, reject) => {
+        loader.load(url, gltf => { updateProgress(index, 1); resolve(gltf); }, event => {
+          if (event.lengthComputable && event.total > 0) updateProgress(index, event.loaded / event.total);
+        }, reject);
+      });
+      const skeletonGltf = await loadTracked(0, MODEL_BASE + 'skeleton.glb');
       if (disposed) return;
       skeletonGltf.scene.updateMatrixWorld(true);
       const bodyBox = new THREE.Box3().setFromObject(skeletonGltf.scene);
@@ -94,12 +106,13 @@ export default function ShoulderModel3D({ visible }) {
 
       // Load optional anatomy layers independently: one failed CDN request must
       // never prevent the already-loaded skeleton or other layers from rendering.
-      const layerResults = await Promise.all(LAYER_FILES.map(async layer => {
+      const layerResults = await Promise.all(LAYER_FILES.map(async (layer, index) => {
         if (layer.file === 'skeleton.glb') return { layer, gltf: skeletonGltf };
         try {
-          const gltf = await loader.loadAsync(MODEL_BASE + layer.file);
+          const gltf = await loadTracked(index, MODEL_BASE + layer.file);
           return { layer, gltf };
         } catch (error) {
+          updateProgress(index, 1);
           console.error(`Failed to load anatomy layer ${layer.file}:`, error);
           return { layer, error };
         }
@@ -164,6 +177,7 @@ export default function ShoulderModel3D({ visible }) {
 
       layersRef.current = Object.fromEntries(root.children.map(group => [group.name, group]));
       setStatus(selectedCount ? '' : 'تم تحميل الملفات، لكن تعذر تحديد أجزاء الكتف في النموذج.');
+      setLoading(false);
       const resize = () => {
         const w = el.clientWidth, h = el.clientHeight;
         if (!w || !h) return;
@@ -183,7 +197,10 @@ export default function ShoulderModel3D({ visible }) {
 
     start().catch(error => {
       console.error('Shoulder anatomy model failed to load:', error);
-      if (!disposed) setStatus('تعذر تحميل المجسم حالياً. تحقق من الاتصال بالإنترنت وحاول تحديث الصفحة.');
+      if (!disposed) {
+        setLoading(false);
+        setStatus('تعذر تحميل المجسم حالياً. تحقق من الاتصال بالإنترنت وحاول تحديث الصفحة.');
+      }
     });
 
     return () => {
@@ -210,6 +227,16 @@ export default function ShoulderModel3D({ visible }) {
   }, [visible.attachments, visible.muscle, visible.nerve, visible.artery]);
 
   return <div className="shoulder-3d" ref={host} role="img" aria-label="مجسم تشريحي ثلاثي الأبعاد من بيانات Z-Anatomy يوضح عظام الكتف وعضلاته وأعصابه وشرايينه، قابل للتدوير والتكبير">
-    {status && <div className="model-loading">{status}</div>}
+    {(loading || status) && <div className={`model-loading${loading ? ' is-loading' : ''}`}>
+      <div className="model-loading-content">
+        <span>{status}</span>
+        {loading && <>
+          <div className="model-progress-track" role="progressbar" aria-label="تقدم تحميل المجسم التشريحي" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}>
+            <div className="model-progress-fill" style={{ width: `${progress}%` }} />
+          </div>
+          <strong className="model-progress-value">{progress}%</strong>
+        </>}
+      </div>
+    </div>}
   </div>;
 }
