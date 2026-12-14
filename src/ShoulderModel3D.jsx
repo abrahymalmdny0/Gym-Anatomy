@@ -75,8 +75,14 @@ export default function ShoulderModel3D({ visible }) {
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
       const fileProgress = [0, 0, 0, 0];
       const updateProgress = (index, value) => {
-        fileProgress[index] = Math.max(fileProgress[index], value);
-        setProgress(Math.round(fileProgress.reduce((sum, item) => sum + item, 0) / fileProgress.length * 100));
+        // Browser progress events can occasionally report loaded bytes beyond
+        // the current total; clamp each file before averaging the four layers.
+        const boundedValue = Math.min(1, Math.max(0, value));
+        fileProgress[index] = Math.max(fileProgress[index], boundedValue);
+        const percentage = Math.round(
+          fileProgress.reduce((sum, item) => sum + item, 0) / fileProgress.length * 100
+        );
+        setProgress(Math.min(100, Math.max(0, percentage)));
       };
       const loadTracked = (index, url) => new Promise((resolve, reject) => {
         loader.load(url, gltf => { updateProgress(index, 1); resolve(gltf); }, event => {
