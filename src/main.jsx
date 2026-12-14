@@ -41,8 +41,7 @@ function App(){
     <div className="info-grid">
      <Info icon={<Bone/>} title="المنشأ" english="Origin" color="gold">{selected.origin}</Info>
      <Info icon={<Bone/>} title="المرتكز" english="Insertion" color="gold">{selected.insertion}</Info>
-     <Info icon={<Zap/>} title="التعصيب" english="Innervation" color="blue">{selected.nerve}</Info>
-     <Info icon={<HeartPulse/>} title="التروية الدموية" english="Blood supply" color="red">{selected.artery}</Info>
+     
     </div>
     <section className="actions-card"><div className="section-heading"><div><span className="eyebrow">الوظيفة الحركية</span><h2>الحركات التي تؤديها العضلة</h2></div><span className="motion-icon"><Activity size={20}/></span></div><div className="action-list">{selected.actions.map((a,i)=><div className="action-row" key={i}><span className="action-num">{String(i+1).padStart(2,'0')}</span><p>{a}</p><ArrowUpRight size={16}/></div>)}</div></section>
     <div className="note"><span>ملاحظة تشريحية</span><p>{selected.note}</p></div>
@@ -61,7 +60,8 @@ function ShoulderDiagram({muscle,visible}){
   <div className="pathway-details">
    {visible.attachments&&isDeltoid&&<div className="pathway-row attachment"><b>الارتكازات العظمية</b><span>من الثلث الوحشي للترقوة، والأخرم، وشوكة لوح الكتف إلى الحدبة الدالية على العضد. الشكل العظمي هنا تخطيطي وليس نموذجاً عظمياً سريرياً معايراً.</span></div>}
    {visible.attachments&&isSupraspinatus&&<div className="pathway-row attachment"><b>الارتكازات العظمية</b><span>المنشأ: الحفرة فوق الشوكة على السطح الخلفي للوح الكتف. المرتكز: الوجه العلوي للحديبة الكبرى للعضد. هذا المجسم مخصص حالياً للدالية، ولا يعرض طبقات فوق الشوكة كمسارات موثقة.</span></div>}
-
+   {muscle.nervePath&&<div className="pathway-row"><b>المسار التشريحي للعصب</b><span>{muscle.nervePath}</span></div>}
+   {muscle.arteryPath&&<div className="pathway-row"><b>مسار التروية ومصدر الشرايين</b><span>{muscle.arteryPath}</span></div>}
   </div>
  </div>
 }
