@@ -29,8 +29,8 @@ export default function ShoulderModel3D({ visible }) {
     const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(5, 8, 6); scene.add(key);
     const fill = new THREE.DirectionalLight(0x91b6a1, 1.1); fill.position.set(-5, 2, -4); scene.add(fill);
     const boneMat = new THREE.MeshStandardMaterial({ color: 0xd9d0b8, roughness: 0.78 });
-    const muscleMat = new THREE.MeshStandardMaterial({ color: 0xe5c75d, roughness: 0.66, transparent: true, opacity: 0.9 });
-    const nerveMat = new THREE.MeshStandardMaterial({ color: 0x63a9ef, roughness: 0.42 });
+    const muscleMat = new THREE.MeshStandardMaterial({ color: 0x36b36b, roughness: 0.66, transparent: true, opacity: 0.9 });
+    const nerveMat = new THREE.MeshStandardMaterial({ color: 0xf0d84a, roughness: 0.42 });
     const arteryMat = new THREE.MeshStandardMaterial({ color: 0xed7068, roughness: 0.42 });
     const bone = new THREE.Group(), muscle = new THREE.Group(), nerve = new THREE.Group(), artery = new THREE.Group();
     scene.add(bone, muscle, nerve, artery);
