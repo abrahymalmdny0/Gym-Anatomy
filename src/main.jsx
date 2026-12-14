@@ -61,7 +61,7 @@ function ShoulderDiagram({muscle,visible}){
   'teres-major':"M183 211 C207 205 229 221 244 243 L229 261 C208 249 191 240 180 229Z"
  };
  return <div className="diagram-wrap">
-  <div className="diagram-caption"><span>منظر خلفي مبسّط لمنطقة الكتف</span><small>رسم تخطيطي تعليمي — ليس مقياساً تشريحياً</small></div>
+  <div className="diagram-caption"><span>مخطط موضعي تقريبي للعضلة المختارة</span><small>رسم تقريبي؛ لا يحدد مسارات الأعصاب أو الشرايين بدقة</small></div>
   <svg viewBox="0 0 480 330" role="img" aria-label={'رسم تخطيطي توضيحي لمنطقة الكتف و'+muscle.name}>
    <defs><linearGradient id="boneFill" x1="0" x2="1"><stop stopColor="#d8d2b8"/><stop offset="1" stopColor="#8f9b8d"/></linearGradient></defs>
    <path d="M150 65 Q130 79 133 112 L151 225 Q162 257 190 264 L255 257 Q280 249 286 224 L300 116 Q300 82 276 67 Q215 44 150 65Z" fill="#d6dfd2" opacity=".07" stroke="#819588" strokeWidth="2"/>
@@ -71,8 +71,8 @@ function ShoulderDiagram({muscle,visible}){
    <path d="M250 96 Q271 76 290 90" fill="none" stroke="#c3cbb9" strokeWidth="9" strokeLinecap="round" opacity=".4"/>
    {visible.muscle&&<path d={shapes[muscle.id]||shapes.deltoid} fill="#e5c75d" fillOpacity=".82" stroke="#f2d977" strokeWidth="2"><title>{muscle.name}</title></path>}
    {visible.muscle&&muscle.id!=='deltoid'&&<path d={shapes.deltoid} fill="#e5c75d" fillOpacity=".13" stroke="#d8bd57" strokeDasharray="5 5" strokeWidth="1.5"/>}
-   {visible.nerve&&<g fill="none" stroke="#63a9ef" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"><path d="M342 55 C321 78 320 101 301 119 S278 145 284 167"/><path d="M301 119 Q272 112 255 126"/><path d="M284 167 Q263 184 251 210"/><path d="M320 101 Q340 124 343 151"/></g>}
-   {visible.artery&&<g fill="none" stroke="#ed7068" strokeWidth="4" strokeLinecap="round"><path d="M365 61 C347 91 350 121 337 147 S327 203 335 250"/><path d="M350 122 Q326 135 315 159"/><path d="M337 169 Q359 183 366 203"/></g>}
+   {visible.nerve&&<text x="395" y="45" fill="#63a9ef" fontSize="11" textAnchor="end">العصب موصوف في البطاقة</text>}
+   {visible.artery&&<text x="395" y="62" fill="#ed7068" fontSize="11" textAnchor="end">الشريان موصوف في البطاقة</text>}
    {visible.attachments&&<g><circle cx="232" cy="94" r="7" fill="#f2f0dc" stroke="#e5c75d" strokeWidth="3"/><circle cx="285" cy="244" r="7" fill="#f2f0dc" stroke="#e5c75d" strokeWidth="3"/><path d="M225 94 L116 67 L56 67 M292 244 L363 270 L425 270" fill="none" stroke="#d9dfcc" strokeWidth="1.5" strokeDasharray="4 4"/><text x="52" y="57" fill="#f1e7b6" fontSize="12" textAnchor="start">المنشأ</text><text x="425" y="259" fill="#f1e7b6" fontSize="12" textAnchor="end">المرتكز</text></g>}
    <text x="240" y="310" fill="#8ea394" fontSize="10" textAnchor="middle">العظم بلون محايد · الطبقات الملونة قابلة للإظهار والإخفاء</text>
   </svg>
