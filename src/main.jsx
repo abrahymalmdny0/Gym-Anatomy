@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Search, Dumbbell, ChevronLeft, ChevronDown, Activity, Bone, Zap, HeartPulse, Eye, EyeOff, Menu, X, BookOpen, ArrowUpRight } from 'lucide-react';
+import { Search, Dumbbell, Brain, ChevronLeft, ChevronDown, Activity, Bone, Zap, HeartPulse, Eye, EyeOff, Menu, X, BookOpen, ArrowUpRight } from 'lucide-react';
 import './styles.css';
 import ShoulderModel3D from './ShoulderModel3D.jsx';
+import NeuroExam from './NeuroExam.jsx';
 
 const muscles = [
  {id:'deltoid',name:'العضلة الدالية',latin:'Deltoid muscle',group:'عضلات الكتف السطحية',layer:'سطحية',origin:'الجزء الأمامي: الثلث الوحشي من الترقوة. الجزء الأوسط: السطح العلوي للأخرم. الجزء الخلفي: شوكة لوح الكتف.',insertion:'الحدبة الدالية على السطح الوحشي لجسم عظم العضد؛ تتقارب ألياف الأجزاء الثلاثة نحو هذا المرتكز.',nerve:'العصب الإبطي (Axillary nerve)، من الجذور C5–C6 عبر الحبل الخلفي للضفيرة العضدية؛ يعصب فرعاه الأمامي والخلفي العضلة.',artery:'التروية الرئيسية من الفرع الدالي للجذع الأخرمي الصدري، المتفرع من الجزء الثاني للشريان الإبطي. توجد مساهمات إضافية من الشريان العضدي المُحيط الخلفي والشريان العضدي العميق.',nervePath:'ينشأ العصب الإبطي من الحبل الخلفي للضفيرة العضدية بجذري C5–C6. يسير خلف الشريان الإبطي وأمام العضلة تحت الكتف، ثم يمر إلى الناحية الخلفية عبر المسافة الرباعية مع الأوعية العضدية المُحيطة الخلفية. بعد خروجه، يلتف فرعه الأمامي حول العنق الجراحي لعظم العضد ويعصب الجزأين الأمامي والأوسط من الدالية؛ ويعصب الفرع الخلفي الجزء الخلفي، كما يعطي فروعاً للمدورة الصغيرة.',arteryPath:'المصدر الأساسي هو الجذع الأخرمي الصدري، وهو فرع من الجزء الثاني للشريان الإبطي خلف العضلة الصدرية الصغيرة. يسير الجذع مع الوريد الرأسي في الثلم الدالي الصدري، ثم يعطي الفرع الدالي الذي يتجه إلى العضلة. وتصل مساهمة إضافية مهمة من الشريان العضدي المُحيط الخلفي، وهو فرع من الجزء الثالث للشريان الإبطي؛ يمر مع العصب الإبطي عبر المسافة الرباعية ويلتف حول العنق الجراحي للعضد ليغذي السطح الخلفي للدالية. وقد تسهم فروع الشريان العضدي العميق.',actions:['الألياف الأمامية: ثني الذراع والمساعدة في الدوران الإنسي.','الألياف الوسطى: تبعيد الذراع، وتساهم خصوصاً بعد بدء الحركة بواسطة فوق الشوكة.','الألياف الخلفية: بسط الذراع والمساعدة في الدوران الوحشي.','تساعد العضلة على تثبيت مفصل الكتف ومقاومة هبوط رأس العضد.'],note:'لا تبدأ الدالية التبعيد وحدها من الصفر؛ تبدأ العضلة فوق الشوكة الحركة تقريباً في أول 15 درجة، ثم تساهم الدالية بقوة في مواصلة التبعيد. يصف المرجع مساهمة الجزء الأوسط تقريباً من 15 إلى 100 درجة.',image:'https://upload.wikimedia.org/wikipedia/commons/9/93/Deltoideus.png'},
@@ -19,12 +20,13 @@ function App(){
  const [layer,setLayer]=useState('الكل');
  const [visible,setVisible]=useState({muscle:true,nerve:true,artery:true,attachments:true});
  const [menu,setMenu]=useState(false);
+ const [examMode,setExamMode]=useState(false);
  const filtered=useMemo(()=>muscles.filter(m=>(m.name+' '+m.latin+' '+m.group).toLowerCase().includes(query.toLowerCase())&&(layer==='الكل'||m.layer===layer)),[query,layer]);
  const toggle=(key)=>setVisible(v=>({...v,[key]:!v[key]}));
  const select=(m)=>{setSelected(m);setMenu(false)};
  return <div className="app-shell">
-  <header className="topbar"><a className="brand" href="#"><span className="brand-icon"><Dumbbell size={22}/></span><span>GYM <b>ANATOMY</b><small>أطلس تشريح العضلات</small></span></a><div className="top-actions"><span className="status-dot"/> <span className="top-label">النسخة التعليمية · الطرف العلوي</span><button className="mobile-menu" onClick={()=>setMenu(!menu)} aria-label="القائمة">{menu?<X/>:<Menu/>}</button></div></header>
-  <main className="layout">
+  <header className="topbar"><a className="brand" href="#"><span className="brand-icon"><Dumbbell size={22}/></span><span>GYM <b>ANATOMY</b><small>أطلس تشريح العضلات</small></span></a><div className="top-actions"><span className="status-dot"/> <span className="top-label">النسخة التعليمية · الطرف العلوي</span><button className="exam-nav-button" onClick={()=>setExamMode(v=>!v)}><Brain size={16}/>{examMode?'العودة للأطلس':'فحص تشريحي'}</button><button className="mobile-menu" onClick={()=>setMenu(!menu)} aria-label="القائمة">{menu?<X/>:<Menu/>}</button></div></header>
+  {examMode ? <NeuroExam onBack={()=>setExamMode(false)}/> : <main className="layout">
    <aside className={'sidebar '+(menu?'open':'')}><div className="side-head"><div><span className="eyebrow">مكتبة التشريح</span><h2>عضلات الطرف العلوي</h2></div><span className="count">{muscles.length} عضلات</span></div>
     <div className="searchbox"><Search size={17}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="ابحث عن عضلة أو مصطلح..."/></div>
     <div className="filter-row"><button className={layer==='الكل'?'active':''} onClick={()=>setLayer('الكل')}>الكل</button><button className={layer==='سطحية'?'active':''} onClick={()=>setLayer('سطحية')}>سطحية</button><button className={layer==='عميقة'?'active':''} onClick={()=>setLayer('عميقة')}>عميقة</button></div>
@@ -49,7 +51,7 @@ function App(){
     <section className="source-card"><div><span className="eyebrow">توثيق علمي</span><h2>المصدر التشريحي</h2></div><p>{selected.id==='deltoid'?'تمت مراجعة المنشأ والمرتكز والوظيفة والتعصيب والتروية للعضلة الدالية مقابل فصل Deltoid Muscle من StatPearls. آخر تحديث للمصدر: 30 يناير 2024.':selected.id==='supraspinatus'?'تمت مراجعة منشأ ومرتكز ووظائف فوق الشوكة من StatPearls، ومسار العصب فوق الكتف وعلاقته بالرباط والأوعية من فصل Suprascapular Nerve. كما تمت مراجعة التروية من فصل عضلات الكتف.':'مرجع عام لعضلات المنطقة الكتفية؛ تُراجع التفاصيل الخاصة بكل عضلة على حدة قبل اعتمادها.'}</p><a href={selected.id==='deltoid'?'https://www.ncbi.nlm.nih.gov/books/NBK537056/':selected.id==='supraspinatus'?'https://www.ncbi.nlm.nih.gov/books/NBK537202/':'https://www.ncbi.nlm.nih.gov/books/NBK546633/'} target="_blank" rel="noreferrer">قراءة المرجع العلمي على NCBI ↗</a>{selected.id==='supraspinatus'&&<p><a href="https://www.ncbi.nlm.nih.gov/books/NBK557880/" target="_blank" rel="noreferrer">مرجع مسار العصب فوق الكتف ↗</a></p>}<small>عند اختلاف التفاصيل بين المراجع، نذكر الاختلاف بدلاً من تقديمه كحقيقة قطعية.</small></section>
     <footer><span>GYM ANATOMY</span><span>محتوى تعليمي — يُرجى الرجوع إلى المراجع التشريحية المعتمدة</span></footer>
    </section>
-  </main>
+  </main>}
  </div>
 }
 function ShoulderDiagram({muscle,visible}){
