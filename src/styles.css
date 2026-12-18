@@ -149,3 +149,33 @@
 .library-footer span:first-child{font-family:Arial;letter-spacing:1px;color:#a9c293}
 @media(max-width:900px){.library-hero{grid-template-columns:1fr .65fr}.chapter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.library-stats>div{padding:14px}.section-nav button{font-size:9px;padding:7px 8px}}
 @media(max-width:650px){.library-home{padding:17px 12px 25px}.library-hero{grid-template-columns:1fr;min-height:0;padding:24px 20px}.library-hero-art{min-height:205px;order:-1}.hero-orbit{width:210px;height:210px}.orbit-two{height:245px;width:170px}.hero-anatomy-mark{width:130px;height:150px}.hero-anatomy-mark svg{width:55px}.library-hero-copy h1{font-size:31px}.library-hero-copy p{font-size:11px}.library-stats{grid-template-columns:repeat(2,1fr);margin:12px 0 30px}.library-stats>div:nth-child(2){border-left:0}.library-stats>div:nth-child(-n+2){border-bottom:1px solid #304237}.chapter-heading{align-items:stretch;flex-direction:column}.chapter-heading h2{font-size:21px}.library-search{width:100%}.chapter-grid{gap:8px}.chapter-card{min-height:195px;padding:12px}.chapter-card-copy h3{font-size:13px}.chapter-card-copy p{font-size:9px}.chapter-card-foot{font-size:8px}.library-feature-row{grid-template-columns:1fr;gap:8px}.library-footer{flex-direction:column}.section-nav button{font-size:8px;padding:6px 6px}.top-actions{gap:2px}}
+
+
+/* Expanded Arabic anatomy chapter pages */
+.chapter-detail{max-width:1320px;margin:0 auto;padding:28px clamp(16px,4vw,58px) 48px;color:#e9f0eb}
+.chapter-back{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid #405744;border-radius:9px;background:#1a2a20;color:#c9d9c8;font:inherit;font-size:11px;cursor:pointer}
+.chapter-detail-hero{margin:18px 0 17px;padding:28px clamp(20px,4vw,42px);border:1px solid #3a503e;border-radius:16px;background:radial-gradient(ellipse at 90% 15%,#34523a 0,transparent 45%),linear-gradient(120deg,#1b2b21,#142019)}
+.chapter-detail-hero h1{font-size:clamp(27px,4vw,40px);margin:9px 0}
+.chapter-detail-hero p{max-width:760px;color:#aabaae;font-size:12px;line-height:2;margin:0}
+.chapter-detail-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+.chapter-detail-meta span{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #435b47;border-radius:30px;background:#1a2a20;color:#c5d5c6;font-size:10px}
+.chapter-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.detail-topic{border:1px solid #304237;border-radius:13px;background:#17231c;overflow:hidden}
+.detail-topic-head{display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #304237;background:#1b2a21}
+.detail-topic-icon{width:39px;height:39px;display:grid;place-items:center;border:1px solid #4a6149;border-radius:10px;background:#293b2b;color:#b8d69c}
+.detail-topic-head small{font:9px Arial;color:#91a397}
+.detail-topic-head h2{font-size:15px;margin:4px 0 0}
+.detail-topic-items{padding:3px 17px 12px}
+.detail-topic-items article{padding:12px 0;border-bottom:1px solid #2b3b30}
+.detail-topic-items article:last-child{border-bottom:0}
+.detail-topic-items b{font-size:11px;color:#d9e7d8}
+.detail-topic-items p{font-size:10px;line-height:1.9;color:#a8b8aa;margin:5px 0 0}
+.detail-glossary{margin-top:14px;padding:17px;border:1px solid #304237;border-radius:13px;background:#17231c}
+.detail-glossary h2{font-size:14px;margin:0 0 12px}
+.detail-glossary>div{display:flex;gap:8px;flex-wrap:wrap}
+.detail-glossary span{display:grid;gap:4px;min-width:120px;padding:9px 12px;border:1px solid #3b5040;border-radius:9px;background:#1b2a21}
+.detail-glossary span b{font-size:10px;color:#c9dcb9}
+.detail-glossary span small{font:9px Arial;color:#91a397}
+.chapter-detail-disclaimer{display:flex;align-items:flex-start;gap:8px;margin:14px 0 0;color:#91a397;font-size:10px;line-height:1.9}
+.chapter-detail-disclaimer svg{flex:0 0 auto;margin-top:2px;color:#b5cf9d}
+@media(max-width:720px){.chapter-detail{padding:18px 12px 35px}.chapter-detail-grid{grid-template-columns:1fr}.chapter-detail-hero{padding:22px 18px}.detail-topic-head{padding:13px}.detail-topic-items{padding-inline:13px}}
