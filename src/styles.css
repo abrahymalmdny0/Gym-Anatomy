@@ -179,3 +179,19 @@
 .chapter-detail-disclaimer{display:flex;align-items:flex-start;gap:8px;margin:14px 0 0;color:#91a397;font-size:10px;line-height:1.9}
 .chapter-detail-disclaimer svg{flex:0 0 auto;margin-top:2px;color:#b5cf9d}
 @media(max-width:720px){.chapter-detail{padding:18px 12px 35px}.chapter-detail-grid{grid-template-columns:1fr}.chapter-detail-hero{padding:22px 18px}.detail-topic-head{padding:13px}.detail-topic-items{padding-inline:13px}}
+
+
+/* Click-through structure cards and anatomy detail pages */
+.detail-structure-button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;text-align:right;border:0;border-bottom:1px solid #2b3b30;background:transparent;color:inherit;cursor:pointer}
+.detail-structure-button:last-child{border-bottom:0}
+.detail-structure-button>span{min-width:0}
+.detail-structure-button b{font-size:11px;color:#d9e7d8}
+.detail-structure-button p{font-size:10px;line-height:1.9;color:#a8b8aa;margin:5px 0 0}
+.detail-structure-button>small{flex:0 0 auto;padding:6px 9px;border:1px solid #435b47;border-radius:7px;color:#b9d69f;font-size:9px}
+.detail-structure-button:hover>small{background:#2b402e}
+.structure-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.structure-detail-grid article{padding:18px;border:1px solid #304237;border-radius:12px;background:#17231c}
+.structure-detail-grid article small{font-size:10px;color:#b9d69f}
+.structure-detail-grid article p{margin:9px 0 0;color:#c0cec2;font-size:12px;line-height:2}
+.structure-detail-grid .structure-wide{grid-column:1/-1}
+@media(max-width:650px){.structure-detail-grid{grid-template-columns:1fr}.structure-detail-grid .structure-wide{grid-column:auto}.detail-structure-button>small{font-size:8px;padding:5px 7px}}
