@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowRight, BookOpen, Bone, Activity, Layers3, Info } from 'lucide-react';
 
 const content = {
@@ -55,11 +55,17 @@ const content = {
 
 export default function ChapterDetail({chapterId,onBack}){
  const data=content[chapterId];
+ const [selected,setSelected]=useState(null);
  if(!data)return null;
+ const title=({basics:'أساسيات التشريح',spine:'العمود الفقري والتنفس',neck:'الرأس والعنق',chest:'الصدر والظهر',upperarm:'الذراع'})[chapterId];
+ if(selected){
+  const item=data.sections.flatMap(section=>section.items.map(([name,desc])=>({name,desc,section:section.title}))).find(item=>item.name===selected);
+  return <main className="chapter-detail" dir="rtl"><button className="chapter-back" onClick={()=>setSelected(null)}><ArrowRight size={16}/> العودة إلى {title}</button><header className="chapter-detail-hero"><span className="eyebrow">GYM ANATOMY · بطاقة تشريحية</span><h1>{selected}</h1><p>{item?.desc}</p><div className="chapter-detail-meta"><span>{item?.section}</span><span>{data.glossary.find(([en,ar])=>ar===selected)?.[0]||'Anatomical structure'}</span><span>شرح عربي</span></div></header><div className="structure-detail-grid"><article><small>التصنيف التشريحي</small><p>{item?.section.includes('عظام')||item?.section.includes('العظم')?'بنية عظمية':item?.section.includes('مفاصل')?'بنية مفصلية':'بنية تشريحية ضمن المنطقة'}</p></article><article><small>الموقع والعلاقات</small><p>{item?.desc}</p></article><article><small>الوظيفة أو الدور</small><p>تُفهم وظيفة هذه البنية ضمن حركة المنطقة وتكاملها مع العضلات والعظام والمفاصل المجاورة.</p></article><article><small>مصطلح البحث</small><p>{data.glossary.find(([en,ar])=>ar===selected)?.[0]||selected}</p></article></div><p className="chapter-detail-disclaimer"><Info size={15}/> هذه بطاقة تعليمية أولية؛ ستضاف بيانات المنشأ والارتكاز والتعصيب والرسوم التفصيلية بحسب نوع البنية.</p></main>;
+ }
  return <main className="chapter-detail" dir="rtl">
   <button className="chapter-back" onClick={onBack}><ArrowRight size={16}/> العودة إلى فهرس المكتبة</button>
-  <header className="chapter-detail-hero"><span className="eyebrow">GYM ANATOMY · دليل المنطقة</span><h1>{({basics:'أساسيات التشريح',spine:'العمود الفقري والتنفس',neck:'الرأس والعنق',chest:'الصدر والظهر',upperarm:'الذراع'})[chapterId]}</h1><p>{data.intro}</p><div className="chapter-detail-meta"><span><BookOpen size={14}/> شرح عربي</span><span><Layers3 size={14}/> بنية ووظيفة</span><span><Activity size={14}/> حركة</span></div></header>
-  <div className="chapter-detail-grid">{data.sections.map((section,i)=>{const Icon=section.icon;return <section className="detail-topic" key={section.title}><div className="detail-topic-head"><span className="detail-topic-icon"><Icon size={19}/></span><div><small>المحور {String(i+1).padStart(2,'0')}</small><h2>{section.title}</h2></div></div><div className="detail-topic-items">{section.items.map(([name,desc])=><article key={name}><b>{name}</b><p>{desc}</p></article>)}</div></section>})}</div>
+  <header className="chapter-detail-hero"><span className="eyebrow">GYM ANATOMY · دليل المنطقة</span><h1>{title}</h1><p>{data.intro}</p><div className="chapter-detail-meta"><span><BookOpen size={14}/> شرح عربي</span><span><Layers3 size={14}/> بنية ووظيفة</span><span><Activity size={14}/> حركة</span></div></header>
+  <div className="chapter-detail-grid">{data.sections.map((section,i)=>{const Icon=section.icon;return <section className="detail-topic" key={section.title}><div className="detail-topic-head"><span className="detail-topic-icon"><Icon size={19}/></span><div><small>المحور {String(i+1).padStart(2,'0')}</small><h2>{section.title}</h2></div></div><div className="detail-topic-items">{section.items.map(([name,desc])=><button className="detail-structure-button" key={name} onClick={()=>setSelected(name)}><span><b>{name}</b><p>{desc}</p></span><small>التفاصيل ←</small></button>)}</div></section>})}</div>
   <section className="detail-glossary"><h2>قاموس المصطلحات</h2><div>{data.glossary.map(([en,ar])=><span key={en}><b>{ar}</b><small>{en}</small></span>)}</div></section>
   <p className="chapter-detail-disclaimer"><Info size={15}/> محتوى تعليمي تمهيدي، وليس بديلاً عن المراجع التشريحية المتخصصة أو التقييم الطبي. ستُضاف الرسومات والمجسمات التفاعلية لكل منطقة ضمن مراحل التطوير.</p>
  </main>;
