@@ -6,18 +6,18 @@ const chapters=[
  {id:'basics',n:'01',title:'أساسيات التشريح',en:'Anatomy basics',desc:'الاتجاهات والمستويات والمحاور وأنواع المفاصل ومبادئ الحركة.',icon:BookOpen,available:true},
  {id:'spine',n:'02',title:'العمود الفقري والتنفس',en:'Spine & breathing',desc:'الفقرات والقفص الصدري وآليات التنفس.',icon:Activity,available:true},
  {id:'neck',n:'03',title:'الرأس والعنق',en:'Head & neck',desc:'عضلات العنق ومفاصله وتراكيب الرأس.',icon:CircleDot,available:true},
- {id:'abdomen',n:'04',title:'البطن',en:'Abdomen',desc:'جدار البطن والعضلات والتراكيب العميقة.',icon:Layers3},
+ {id:'abdomen',n:'04',title:'البطن',en:'Abdomen',desc:'جدار البطن والعضلات والتراكيب العميقة.',icon:Layers3,available:true},
  {id:'shoulder',n:'05',title:'الكتف',en:'Shoulder',desc:'عظام الكتف ومفاصله وعضلاته وطبقاته ومساراته العصبية والوعائية.',icon:Dumbbell,available:true},
  {id:'chest',n:'06',title:'الصدر والظهر',en:'Chest & back',desc:'عضلات الجذع الأمامية والخلفية وعلاقاتها.',icon:Activity,available:true},
  {id:'upperarm',n:'07',title:'الذراع',en:'Upper arm',desc:'عظام العضد ومجموعات العضلات الأمامية والخلفية.',icon:Bone,available:true},
- {id:'forearm',n:'08',title:'الساعد',en:'Forearm',desc:'عضلات الثني والبسط والكب والاستلقاء.',icon:Layers3},
- {id:'hand',n:'09',title:'اليد',en:'Hand',desc:'عظام الرسغ ومشط اليد والعضلات الدقيقة.',icon:CircleDot},
- {id:'pelvis',n:'10',title:'الحوض والورك',en:'Pelvis & hip',desc:'الحوض ومفصل الورك والعضلات المحيطة به.',icon:Bone},
- {id:'thigh',n:'11',title:'الفخذ',en:'Thigh',desc:'المجموعات الأمامية والإنسية والخلفية للفخذ.',icon:Activity},
- {id:'leg',n:'12',title:'الساق',en:'Lower leg',desc:'عضلات الساق وحركات الكاحل والقدم.',icon:Layers3},
- {id:'foot',n:'13',title:'القدم',en:'Foot',desc:'عظام القدم والأقواس والعضلات الداخلية.',icon:CircleDot},
- {id:'jaw',n:'14',title:'الفك',en:'Jaw',desc:'المفصل الفكي الصدغي وعضلات المضغ.',icon:Bone},
- {id:'face',n:'15',title:'عضلات الوجه',en:'Face',desc:'عضلات التعبير الوجهي وتراكيبها.',icon:Scan}
+ {id:'forearm',n:'08',title:'الساعد',en:'Forearm',desc:'عضلات الثني والبسط والكب والاستلقاء.',icon:Layers3,available:true},
+ {id:'hand',n:'09',title:'اليد',en:'Hand',desc:'عظام الرسغ ومشط اليد والعضلات الدقيقة.',icon:CircleDot,available:true},
+ {id:'pelvis',n:'10',title:'الحوض والورك',en:'Pelvis & hip',desc:'الحوض ومفصل الورك والعضلات المحيطة به.',icon:Bone,available:true},
+ {id:'thigh',n:'11',title:'الفخذ',en:'Thigh',desc:'المجموعات الأمامية والإنسية والخلفية للفخذ.',icon:Activity,available:true},
+ {id:'leg',n:'12',title:'الساق',en:'Lower leg',desc:'عضلات الساق وحركات الكاحل والقدم.',icon:Layers3,available:true},
+ {id:'foot',n:'13',title:'القدم',en:'Foot',desc:'عظام القدم والأقواس والعضلات الداخلية.',icon:CircleDot,available:true},
+ {id:'jaw',n:'14',title:'الفك',en:'Jaw',desc:'المفصل الفكي الصدغي وعضلات المضغ.',icon:Bone,available:true},
+ {id:'face',n:'15',title:'عضلات الوجه',en:'Face',desc:'عضلات التعبير الوجهي وتراكيبها.',icon:Scan,available:true}
 ];
 export default function AnatomyLibrary({onOpenShoulder,onOpenMotion}){
  const [query,setQuery]=useState('');
